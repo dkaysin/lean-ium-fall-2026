@@ -226,14 +226,25 @@ end induction
 -/
 section hw
   -- Define sumTo n k := 1 + ... + n
-  def sumTo (n : Nat) : Nat := sorry
+  def sumTo (n : Nat) : Nat :=
+    match n with
+    | 0 => 0
+    | n + 1 => sumTo n + (n + 1)
 
-  theorem gauss :
-      ∀ n : Nat, 2 * sumTo n = n * (n + 1) := by
-    sorry
+  theorem gauss : ∀ n : Nat, 2 * sumTo n = n * (n + 1) := by
+    intro n
+    induction n
+    case zero => simp [sumTo]
+    case succ n ih =>
+      rw [sumTo, Nat.mul_add]
+      rw [ih]
+      grind -- осталась только арифметика
 
   theorem exp_growth :
       ∀ k : Nat, ∃ N : Nat, ∀ n : Nat, N ≤ n → n^k ≤ 2^n := by
+    intro k
+    apply Exists.intro (2 ^ (2 * k))
+    intro n hn
     sorry
 
   -- Might be useful:
@@ -246,9 +257,44 @@ section hw
   theorem sqrtTwoStep :
       ∀ a b : Nat, a ^ 2 = 2 * b ^ 2 →
       ∃ c : Nat, a = 2 * c ∧ b ^ 2 = 2 * c ^ 2 := by
-    sorry
+    intro a b h
+    -- a^2 is even
+    have ha2Even : (a ^ 2) % 2 = 0 := by
+      rw [h]
+      apply Nat.mul_mod_right
+
+    -- a is even
+    have haEven : a % 2 = 0 := by
+      cases Nat.mod_two_eq_zero_or_one a with
+      | inl h0 => assumption
+      | inr h1 =>
+        rw [Nat.pow_two, Nat.mul_mod] at ha2Even
+        grind
+
+    obtain ⟨c, hc⟩ := Nat.dvd_of_mod_eq_zero haEven
+    exists c
+    have rhs : b ^ 2 = 2 * c ^ 2 := by grind
+    exact ⟨hc, by grind⟩
 
   theorem sqrtTwoIrrational: ∀ a b : Nat, 0 < b → a^2 ≠ 2 * b^2 := by
-    sorry
+    intro a
+    induction a using Nat.strongRecOn with
+    | ind a ih =>
+      intro b hb h
+      obtain ⟨c, hc, hbc⟩ := sqrtTwoStep a b h
+
+      have hc0 : 0 < c := by
+        induction c
+        case zero =>
+          simp at hbc
+          omega
+        case succ c ihc => omega
+
+      have hba : b < a := by
+        rw [Nat.pow_two, Nat.pow_two] at h
+        have : 0 < b * b := Nat.mul_pos hb hb
+        exact Nat.mul_self_lt_mul_self_iff.1 (by omega)
+
+      exact ih b hba c hc0 hbc
 
 end hw

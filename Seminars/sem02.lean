@@ -326,10 +326,18 @@ section hw
 
   example : ¬(p ∨ q) ↔ ¬p ∧ ¬q := sorry
   example : ¬p ∨ ¬q → ¬(p ∧ q) := sorry
-  example : ¬(p ∧ ¬p) := sorry
+
+  example : ¬(p ∧ ¬p) := λ h ↦ h.2 h.1
+
   example : p ∧ ¬q → ¬(p → q) := sorry
-  example : ¬p → (p → q) := sorry
-  example : (¬p ∨ q) → (p → q) := sorry
+
+  example : ¬p → (p → q) :=
+    λ hnp ↦ λ hp ↦ absurd hp hnp
+
+  example : (¬p ∨ q) → (p → q) :=
+    λ h ↦ λ hp ↦ Or.elim h
+      (λ hnp ↦ absurd hp hnp)
+      (λ hq ↦ hq)
 
   example : p ∨ False ↔ p :=
     Iff.intro

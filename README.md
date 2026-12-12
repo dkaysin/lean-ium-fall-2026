@@ -6,18 +6,23 @@
 
 Решения заданий добавлены непосредственно в файлы:
 
-| # | Topic | File |
-|---|-------|------|
-| 1 | Terms, types, functions and definitions | [sem01.lean](Seminars/sem01.lean) |
-| 2 | Propositions as types | [sem02.lean](Seminars/sem02.lean) |
-| 3 | Quantifiers, tactics | [sem03.lean](Seminars/sem03.lean) |
-| 4 | Inductive types | [sem04.lean](Seminars/sem04.lean) |
-| 5 | Propositional equality | [sem05.lean](Seminars/sem05.lean) |
-| 6 | Typeclasses | [sem06.lean](Seminars/sem06.lean) |
-| 7 | Axioms and computation. Quotients | [sem07.lean](Seminars/sem07.lean) |
-| 8 | Mathlib: filters and limits | [sem08.lean](Seminars/sem08.lean) |
-| 9 | Mathlib: additive and multiplicative APIs. Morphisms | [sem09.lean](Seminars/sem09.lean) |
-| 10 | Linear maps on generators and bases | [sem10.lean](Seminars/sem10.lean) |
+| # | Topic | File | Done | Sorry |
+|---|-------|------|------|-------|
+| 1 | Terms, types, functions and definitions | [sem01.lean](Seminars/sem01.lean) | 5/5* | 0 |
+| 2 | Propositions as types | [sem02.lean](Seminars/sem02.lean) | 12/21 | 9 |
+| 3 | Quantifiers, tactics | [sem03.lean](Seminars/sem03.lean) | 3/5 | 2 |
+| 4 | Inductive types | [sem04.lean](Seminars/sem04.lean) | 3/5 | 2 |
+| 5 | Propositional equality | [sem05.lean](Seminars/sem05.lean) | 4/5 | 1 |
+| 6 | Typeclasses | [sem06.lean](Seminars/sem06.lean) | — | — |
+| 7 | Axioms and computation. Quotients | [sem07.lean](Seminars/sem07.lean) | 0/10 | 10 |
+| 8 | Mathlib: filters and limits | [sem08.lean](Seminars/sem08.lean) | 0/3 | 3 |
+| 9 | Mathlib: additive and multiplicative APIs. Morphisms | [sem09.lean](Seminars/sem09.lean) | 0/5 | 5 |
+| 10 | Linear maps on generators and bases | [sem10.lean](Seminars/sem10.lean) | 0/3 | 3 |
+| | **Total** | | **27/62** | **35** |
+
+Выполнено: **27 из 62 (44%)**.
+
+\* `ex5` в `sem01.lean` не может быть определено -- см. комментарий в файле.
 
 ### Проект по формализации
 

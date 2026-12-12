@@ -331,16 +331,18 @@ section hw
           λ hq ↦ h (Or.inr hq),
         ⟩
       )
-      (λ h ↦ λ hpq ↦ Or.elim hpq (h.1) (h.2))
+      (λ h ↦ λ hpq ↦ Or.elim hpq (h.left) (h.right))
 
-  example : ¬p ∨ ¬q → ¬(p ∧ q) := sorry
+  example : ¬p ∨ ¬q → ¬(p ∧ q) :=
+    λ h ↦ λ hpq ↦ Or.elim h
+      (λ hnp ↦ hnp hpq.left)
+      (λ hnq ↦ hnq hpq.right)
 
   example : ¬(p ∧ ¬p) := λ h ↦ h.2 h.1
 
-  example : p ∧ ¬q → ¬(p → q) := sorry
+  example : p ∧ ¬q → ¬(p → q) := λ ⟨hp, hnq⟩ ↦ λ h ↦ absurd (h hp) hnq
 
-  example : ¬p → (p → q) :=
-    λ hnp ↦ λ hp ↦ absurd hp hnp
+  example : ¬p → (p → q) := λ hnp ↦ λ hp ↦ absurd hp hnp
 
   example : (¬p ∨ q) → (p → q) :=
     λ h ↦ λ hp ↦ Or.elim h
@@ -361,9 +363,7 @@ section hw
       (λ h ↦ h.right)
       (λ h ↦ ⟨ False.elim (h), h⟩ )
 
-  example : (p → q) → (¬q → ¬p) :=
-    λ hf ↦
-      λ hnq ↦ (λ p ↦ hnq (hf p))
+  example : (p → q) → (¬q → ¬p) := λ hf ↦ λ hnq ↦ (λ p ↦ hnq (hf p))
 
 
   /- Classical.em is required: -/

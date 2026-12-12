@@ -9,7 +9,7 @@
 | # | Topic | File | Done | Sorry |
 |---|-------|------|------|-------|
 | 1 | Terms, types, functions and definitions | [sem01.lean](Seminars/sem01.lean) | 5/5* | 1* |
-| 2 | Propositions as types | [sem02.lean](Seminars/sem02.lean) | 13/21 | 8 |
+| 2 | Propositions as types | [sem02.lean](Seminars/sem02.lean) | 21/21 | 0 |
 | 3 | Quantifiers, tactics | [sem03.lean](Seminars/sem03.lean) | 3/5 | 2 |
 | 4 | Inductive types | [sem04.lean](Seminars/sem04.lean) | 3/5 | 2 |
 | 5 | Propositional equality | [sem05.lean](Seminars/sem05.lean) | 4/5 | 1 |
@@ -18,9 +18,9 @@
 | 8 | Mathlib: filters and limits | [sem08.lean](Seminars/sem08.lean) | 0/3 | 3 |
 | 9 | Mathlib: additive and multiplicative APIs. Morphisms | [sem09.lean](Seminars/sem09.lean) | 0/5 | 5 |
 | 10 | Linear maps on generators and bases | [sem10.lean](Seminars/sem10.lean) | 0/3 | 3 |
-| | **Total** | | **28/62** | **34** |
+| | **Total** | | **36/62** | **26** |
 
-Выполнено: **28 из 62 (45%)**.
+Выполнено: **36 из 62 (58%)**.
 
 \* `ex5` в `sem01.lean` не может быть определен -- см. комментарий в файле.
 

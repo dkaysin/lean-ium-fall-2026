@@ -324,7 +324,15 @@ section hw
           (λ hq ↦ h.right hq)
       )
 
-  example : ¬(p ∨ q) ↔ ¬p ∧ ¬q := sorry
+  example : ¬(p ∨ q) ↔ ¬p ∧ ¬q :=
+    Iff.intro
+      (λ h ↦ ⟨
+          λ hp ↦ h (Or.inl hp),
+          λ hq ↦ h (Or.inr hq),
+        ⟩
+      )
+      (λ h ↦ λ hpq ↦ Or.elim hpq (h.1) (h.2))
+
   example : ¬p ∨ ¬q → ¬(p ∧ q) := sorry
 
   example : ¬(p ∧ ¬p) := λ h ↦ h.2 h.1

@@ -26,6 +26,16 @@ def compose {α β γ : Type} (f : α → β) (g : β → γ) :
 
 /- Structures -/
 
+structure vector3d : Type where mk ::
+  x : Int
+  y : Int
+  z : Int
+
+#check vector3d.mk
+#eval vector3d.mk 1 2 3
+def v := {x := 1, y := 2, z := 3 : vector3d}
+#eval v.z
+
 structure PointNatNat : Type where
   mk ::
   x : Nat
@@ -59,6 +69,9 @@ structure PointNatNatNat extends PointNatNat where
 
 #check {x := 0, y := 0, z := 0 : PointNatNatNat}
 #check PointNatNatNat.toPointNatNat
+
+def p := {fst := 1, snd := 2 : Int × Int}
+#eval p.snd
 
 structure Prod' (A B : Type) : Type where
   fst : A
@@ -128,9 +141,16 @@ theorem t1' : p → q → p :=
 
 theorem t2 (hp : p) : q → p := t1 hp
 
-example : p → p := sorry
-example : (p → q) → (q → r) → p → r := sorry
-example : (p → (q → r)) → (p → q) → p → r := sorry
+example : p → p := λ hp ↦ hp
+example : (p → q) → (q → r) → p → r := λ f g hp ↦ g (f hp)
+example : (p → (q → r)) → (p → q) → p → r :=
+  -- λ f g hp ↦ (f hp) (g hp)
+  -- or more explicitly:
+  λ f ↦
+  λ g ↦
+  λ hp ↦
+  show r from (f hp) (g hp)
+
 
 /- And -/
 #check And
@@ -139,7 +159,7 @@ example : (p → (q → r)) → (p → q) → p → r := sorry
 #check p ∧ q
 
 example : p → q → p ∧ q := λ hp hq ↦ ⟨hp, hq⟩
-example : p ∧ q → q ∧ p := sorry
+example : p ∧ q → q ∧ p := λ hpq ↦ ⟨hpq.right, hpq.left⟩
 
 /- Or -/
 
@@ -163,7 +183,7 @@ example : p ∨ q → q ∨ p :=
 
 example : p → True :=
   λ _ ↦ trivial
-example : (p ∨ True) ∧ True := sorry
+example : (p ∨ True) ∧ True := ⟨Or.inr trivial, trivial⟩
 
 /- False -/
 
@@ -181,7 +201,15 @@ example : False → p := False.elim
 example : (p → ¬ p → q) :=
   λ hp hnp ↦ False.elim (hnp hp)
 
-example : (p → q) → (¬ q → ¬ p) := sorry
+example : (p → q) → (¬ q → ¬ p) :=
+  -- we have a function (hf: p ↦ q).
+  -- we need to construct a function that,
+  -- given a function (hnq: q ↦ False),
+  -- will give us a function (p ↦ False).
+  -- this is just pre-composition of hnq with hf
+  λ hf ↦
+  λ hnq ↦
+  λ hp ↦ hnq (hf hp)
 
 /- Iff -/
 
@@ -193,7 +221,10 @@ example : (p → q) → (¬ q → ¬ p) := sorry
 example : p ↔ p ∧ p :=
   ⟨λ hp ↦ ⟨hp, hp⟩,
   λ hpp ↦ hpp.left⟩
-example : p ∧ q ↔ q ∧ p := sorry
+example : p ∧ q ↔ q ∧ p :=
+  Iff.intro
+    (λ hpq ↦ ⟨hpq.right, hpq.left⟩)
+    (λ hpq ↦ ⟨hpq.right, hpq.left⟩)
 
 /- Local definitions -/
 example : p ∧ (q ∨ r) ↔ (p ∧ q) ∨ (p ∧ r) :=
@@ -224,15 +255,44 @@ example : ¬¬ p → p :=
   λ h ↦ Or.elim (Classical.em p)
     (λ hp ↦ hp)
     (λ hnp ↦ False.elim (h hnp))
-example : ¬(p ∧ ¬q) → (p → q) := sorry
+example : ¬(p ∧ ¬q) → (p → q) :=
+  λ h hp ↦ Or.elim (Classical.em q)
+    (λ hq ↦ hq)
+    (λ hnq ↦ False.elim ( h ⟨hp, hnq⟩ ))
+
+
 /-!
 # Exercises
 -/
 
 section hw
   /- Classical.em is not required: -/
-  example : (p ∧ q) ∧ r ↔ p ∧ (q ∧ r) := sorry
-  example : (p ∨ q) ∨ r ↔ p ∨ (q ∨ r) := sorry
+  example : (p ∧ q) ∧ r ↔ p ∧ (q ∧ r) :=
+    Iff.intro
+      (λ h ↦ ⟨ h.left.left, ⟨ h.left.right, h.right ⟩ ⟩)
+      (λ h ↦ ⟨ ⟨ h.left, h.right.left ⟩, h.right.right ⟩)
+
+  example : (p ∨ q) ∨ r ↔ p ∨ (q ∨ r) :=
+    Iff.intro
+      (
+        λ h ↦ Or.elim h
+          (
+            λ hpq ↦ Or.elim hpq
+              (λ hp ↦ Or.inl hp)
+              (λ hq ↦ Or.inr (Or.inl hq))
+          )
+          (λ hr ↦ Or.inr (Or.inr hr))
+      )
+      (
+        λ h ↦ Or.elim h
+          (λ hp ↦ Or.inl (Or.inl hp))
+          (
+            λ hqr ↦ Or.elim hqr
+              (λ hq ↦ Or.inl (Or.inr hq))
+              (λ hr ↦ Or.inr hr)
+          )
+      )
+
   example : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := sorry
   example : (p → (q → r)) ↔ (p ∧ q → r) := sorry
   example : ((p ∨ q) → r) ↔ (p → r) ∧ (q → r) := sorry
@@ -242,16 +302,79 @@ section hw
   example : p ∧ ¬q → ¬(p → q) := sorry
   example : ¬p → (p → q) := sorry
   example : (¬p ∨ q) → (p → q) := sorry
-  example : p ∨ False ↔ p := sorry
-  example : p ∧ False ↔ False := sorry
-  example : (p → q) → (¬q → ¬p) := sorry
+
+  example : p ∨ False ↔ p :=
+    Iff.intro
+      (
+        λ h ↦ Or.elim h
+          (λ hp ↦ hp)
+          (λ h ↦ False.elim (h))
+      )
+      (λ p ↦ Or.inl p)
+
+  example : p ∧ False ↔ False :=
+    Iff.intro
+      (λ h ↦ h.right)
+      (λ h ↦ ⟨ False.elim (h), h⟩ )
+
+  example : (p → q) → (¬q → ¬p) :=
+    λ hf ↦
+      λ hnq ↦ (λ p ↦ hnq (hf p))
+
 
   /- Classical.em is required: -/
-  example : (p → q ∨ r) → ((p → q) ∨ (p → r)) := sorry
-  example : ¬(p ∧ q) → ¬p ∨ ¬q := sorry
-  example : ¬(p → q) → p ∧ ¬q := sorry
-  example : (p → q) → (¬p ∨ q) := sorry
-  example : (¬q → ¬p) → (p → q) := sorry
-  example : p ∨ ¬p := sorry
-  example : (((p → q) → p) → p) := sorry
+  example : (p → q ∨ r) → ((p → q) ∨ (p → r)) :=
+    λ h ↦
+    Or.elim (Classical.em p)
+      (
+        λ hp ↦ Or.elim (h hp)
+        (λ hq ↦ Or.inl (λ _ ↦ hq))
+        (λ hr ↦ Or.inr (λ _ ↦ hr))
+      )
+      (
+        λ hnp ↦ Or.inr (λ hp ↦ False.elim (hnp hp))
+      )
+
+  example : ¬(p ∧ q) → ¬p ∨ ¬q :=
+    λ h ↦ Or.elim (Classical.em p)
+    (λ hp ↦ Or.inr (λ hq ↦ h ⟨ hp, hq ⟩ ))
+    (λ hnp ↦ Or.inl hnp)
+
+  example : ¬(p → q) → p ∧ ¬q :=
+    λ h ↦ Or.elim (Classical.em p)
+      (λ hp ↦ And.intro hp (λ hq ↦ h (λ _ ↦ hq)))
+      (
+        λ hnp ↦
+        have false := h (λ hp ↦ False.elim (hnp hp))
+        show p ∧ ¬q from False.elim false
+      )
+
+  example : (p → q) → (¬p ∨ q) :=
+    λ h ↦
+    Or.elim (Classical.em p)
+    (λ hp ↦ Or.inr (h hp))
+    (λ hnp ↦ Or.inl hnp)
+
+  example : (¬q → ¬p) → (p → q) :=
+    λ h ↦
+    Or.elim (Classical.em q)
+    (λ hq ↦ λ _ ↦ hq)
+    (
+      λ hnq ↦
+      have hnp := h hnq
+      λ hp ↦ absurd hp hnp
+    )
+
+  example : p ∨ ¬p :=
+    Classical.em p
+
+  example : (((p → q) → p) → p) :=
+    λ h ↦
+    Or.elim (Classical.em p)
+      (λ hp ↦ hp)
+      (
+        λ hnp ↦
+        h (λ hp ↦ absurd hp hnp)
+      )
+
 end hw

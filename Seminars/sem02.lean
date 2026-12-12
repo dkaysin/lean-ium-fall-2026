@@ -293,9 +293,37 @@ section hw
           )
       )
 
-  example : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) := sorry
-  example : (p → (q → r)) ↔ (p ∧ q → r) := sorry
-  example : ((p ∨ q) → r) ↔ (p → r) ∧ (q → r) := sorry
+  example : p ∨ (q ∧ r) ↔ (p ∨ q) ∧ (p ∨ r) :=
+    Iff.intro
+      (
+        λ h ↦ Or.elim h
+          (λ hp ↦ ⟨ Or.inl hp, Or.inl hp ⟩)
+          (λ hqr ↦ ⟨ Or.inr hqr.left, Or.inr hqr.right ⟩)
+      )
+      (
+        λ h ↦ Or.elim h.left
+          (λ hp ↦ Or.inl hp)
+          (
+            λ hq ↦ Or.elim h.right
+              (λ hp ↦ Or.inl hp)
+              (λ hr ↦ Or.inr ⟨ hq, hr ⟩)
+          )
+      )
+
+  example : (p → (q → r)) ↔ (p ∧ q → r) :=
+    Iff.intro
+      (λ h ↦ λ hpq ↦ h hpq.left hpq.right)
+      (λ h ↦ λ hp ↦ λ hq ↦ h ⟨ hp, hq ⟩)
+
+  example : ((p ∨ q) → r) ↔ (p → r) ∧ (q → r) :=
+    Iff.intro
+      (λ h ↦ ⟨ λ hp ↦ h (Or.inl hp), λ hq ↦ h (Or.inr hq) ⟩)
+      (
+        λ h ↦ λ hpq ↦ Or.elim hpq
+          (λ hp ↦ h.left hp)
+          (λ hq ↦ h.right hq)
+      )
+
   example : ¬(p ∨ q) ↔ ¬p ∧ ¬q := sorry
   example : ¬p ∨ ¬q → ¬(p ∧ q) := sorry
   example : ¬(p ∧ ¬p) := sorry

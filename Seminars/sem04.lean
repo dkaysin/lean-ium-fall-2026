@@ -259,19 +259,28 @@ section hw
   /- Define the type of propositional formulas:
     if φ and ψ are formulas, so are φ → ψ -/
   inductive Form : Type where
+    | var : Var → Form
+    | imp : Form → Form → Form
 
   /- Define a boolean evaluation of a formula -/
-  def eval (v : Var → Bool) (φ : Form) : Bool := sorry
-
+  def eval (v : Var → Bool) (φ : Form) : Bool :=
+    match φ with
+    | .var x => v x
+    | .imp f g => match (eval v f), (eval v g) with
+      | true, false => false
+      | _, _        => true
 
   /- Define an interpretation of a formula as Prop -/
-  def interp (v : Var → Prop) (φ : Form) : Prop := sorry
+  def interp (v : Var → Prop) (φ : Form) : Prop :=
+    match φ with
+      | .var x => v x
+      | .imp f g => interp v f → interp v g
 
   /- If every interpretation of a formula is provable,
     than formula is tautological -/
   theorem correct (φ : Form) :
-    (∀ (v : Var → Prop), interp v φ) →
-    (∀ (v : Var → Bool), eval v φ = true) := by
+      (∀ (v : Var → Prop), interp v φ) →
+      (∀ (v : Var → Bool), eval v φ = true) := by
     sorry
 
   /- Prove the other direction in classical logic -/
@@ -282,4 +291,5 @@ section hw
       (∀ (v : Var → Bool), eval v φ = true) →
       (∀ (v : Var → Prop), interp v φ) := by
     sorry
+
 end hw

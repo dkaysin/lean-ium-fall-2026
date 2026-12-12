@@ -8,7 +8,7 @@
 
 | # | Topic | File | Done | Sorry |
 |---|-------|------|------|-------|
-| 1 | Terms, types, functions and definitions | [sem01.lean](Seminars/sem01.lean) | 5/5* | 0 |
+| 1 | Terms, types, functions and definitions | [sem01.lean](Seminars/sem01.lean) | 5/5* | 1* |
 | 2 | Propositions as types | [sem02.lean](Seminars/sem02.lean) | 12/21 | 9 |
 | 3 | Quantifiers, tactics | [sem03.lean](Seminars/sem03.lean) | 3/5 | 2 |
 | 4 | Inductive types | [sem04.lean](Seminars/sem04.lean) | 3/5 | 2 |

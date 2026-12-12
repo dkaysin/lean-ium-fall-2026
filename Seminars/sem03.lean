@@ -14,10 +14,18 @@ variable (α : Type) (P Q : α → Prop)
 #check (x : α) → P x
 
 example : (∀ x : α, P x) ∨ (∀ x : α, Q x) → ∀ x : α, P x ∨ Q x  :=
-  λ h x ↦ Or.elim h (λ hP ↦ Or.inl (hP x)) (λ hQ ↦ Or.inr (hQ x))
+  λ h x ↦ Or.elim h
+    (λ hP ↦ Or.inl (hP x))
+    (λ hQ ↦ Or.inr (hQ x))
 
 example : (∀ (x : α), P x ∧ Q x) ↔ (∀ x : α, P x) ∧ (∀ x : α, Q x) :=
-  sorry
+  Iff.intro
+    (
+      λ h ↦ And.intro
+        (λ hx ↦ (h hx).left)
+        (λ hx ↦ (h hx).right)
+    )
+    (λ ⟨hP, hQ⟩ ↦ λ hx ↦ ⟨hP hx, hQ hx⟩)
 
 /- Existential Quantifier -/
 
@@ -34,18 +42,44 @@ structure Exists' {α : Type} {P : α → Prop} : Prop where
 -/
 
 example : (∃ x : α, P x ∧ Q x) → (∃ x : α, P x) ∧ (∃ x : α, Q x) :=
-  λ ⟨x, hp, hq⟩ ↦ ⟨⟨x, hp⟩, ⟨x, hq⟩⟩
+  λ ⟨x, ⟨hp, hq⟩⟩ ↦ ⟨⟨x, hp⟩, ⟨x, hq⟩⟩
 
 example : (∃ x, P x ∨ Q x) ↔ (∃ x, P x) ∨ (∃ x, Q x) :=
-  sorry
-
+  Iff.intro
+   (
+    λ ⟨x, h⟩ ↦
+    Or.elim h
+      ( λ hPx ↦ Or.inl ⟨x, hPx⟩ )
+      ( λ hQx ↦ Or.inr ⟨x, hQx⟩ )
+   )
+   (
+    λ h ↦
+    Or.elim h
+      (λ ⟨x, hPx⟩ ↦ ⟨x, Or.inl hPx⟩ )
+      (λ ⟨x, hQx⟩ ↦ ⟨x, Or.inr hQx⟩ )
+   )
 
 /- Cantor theorem -/
 
 /- 2^α ≃ α → Prop (at least classicaly) -/
-theorem cantor (f : α → (α → Prop)) :
- ¬∀ S : α → Prop, ∃ x : α, ∀ y : α, S y ↔ f x y :=
-  sorry
+
+theorem aux {p : Prop} : (¬ p ↔ p) → False :=
+  λ ⟨h1, h2⟩ ↦
+  have hnx: ¬p := λ hx ↦ (h2 hx) hx
+  have hx := h1 hnx
+  show False from hnx hx
+  -- Classical:
+  -- Or.elim (Classical.em x)
+  --   (λ hx ↦ (h2 hx) hx)
+  --   (λ hnx ↦ hnx (h1 hnx))
+
+variable (f : α → (α → Prop))
+theorem cantor : ¬ (∀ S : α → Prop, ∃ x : α, ∀ y : α, S y ↔ f x y) :=
+  λ h ↦
+  let R := λ x : α ↦ ¬ f x x -- Russell's predicate
+  let ⟨r, hr⟩ := h R -- apply our hypothesis to this predicate
+  let hn := hr r
+  aux hn
 
 /- Classical logic -/
 
@@ -118,10 +152,17 @@ theorem ex5 : p ∧ (q ∨ r) → (p ∧ q) ∨ (p ∧ r) := by
 #print ex5
 
 example : (p → q) → (¬ q → ¬ p) := by
-  sorry
+  intro hpq hnq hp
+  apply hnq
+  apply hpq
+  assumption
 
 example : p ∧ q ↔ q ∧ p := by
-  sorry
+  apply Iff.intro
+  · intro ⟨hp, hq⟩
+    exact ⟨hq, hp⟩
+  · intro ⟨hq, hp⟩
+    exact ⟨hp, hq⟩
 
 /- cases, constructor, left/right, exists -/
 
@@ -151,7 +192,12 @@ example : (p ∧ q) ∨ (p ∧ r) → p ∧ (q ∨ r) := by
       assumption
 
 example : p ∨ q → ¬ (¬ p ∧ ¬ q) := by
-  sorry
+  intro h hn
+  cases h
+  case inl hp =>
+    exact hn.left hp
+  case inr hq =>
+    exact hn.right hq
 
 example : (∀ x : α, P x) ∨ (∀ x : α, Q x) → ∀ x : α, P x ∨ Q x  := by
   intro h x
@@ -164,7 +210,7 @@ example : (∀ x : α, P x) ∨ (∀ x : α, Q x) → ∀ x : α, P x ∨ Q x  :
     apply h
 
 example : (∃ x : α, P x ∧ Q x) → (∃ x : α, P x) ∧ (∃ x : α, Q x) := by
-  intro ⟨x, hP, hQ⟩
+  intro ⟨x, ⟨hP, hQ⟩⟩
   constructor
   · exists x
   · exists x
@@ -234,14 +280,50 @@ example (x : α) (h : p) : x = x ∧ p := by
 # Exercises
 -/
 section hw
-  example : ∀ p q : Prop, p ∧ q ↔ ∀ r : Prop, (p → q → r) → r :=
-    sorry
+  example : ∀ p q : Prop, p ∧ q ↔ ∀ r : Prop, (p → q → r) → r := by
+    intro p q
+    constructor
+    case mp =>
+      intro ⟨hp, hq⟩ r f
+      exact f hp hq
 
-  example : ∀ p q : Prop, p ∨ q ↔ ∀ r : Prop, (p → r) → (q → r) → r :=
-    sorry
+    case mpr =>
+      intro h
+      apply h
+      intro hp hq
+      exact ⟨hp, hq⟩
 
-  example : (∃ x : α, P x) ↔ ∀ r : Prop, (∀ x : α, P x → r) → r :=
-    sorry
+  example : ∀ p q : Prop, p ∨ q ↔ ∀ r : Prop, (p → r) → (q → r) → r := by
+    intro p q
+    constructor
+    case mp =>
+      intro h r fp fq
+      cases h
+      case inl hp =>
+        exact fp hp
+      case inr hq =>
+        exact fq hq
+
+    case mpr =>
+      intro h
+      apply h
+      · intro hp
+        exact Or.inl hp
+      · intro hq
+        exact Or.inr hq
+
+  example : (∃ x : α, P x) ↔ ∀ r : Prop, (∀ x : α, P x → r) → r := by
+    constructor
+    case mp =>
+      intro ⟨x, px⟩ r h
+      apply h
+      assumption
+
+    case mpr =>
+      intro h
+      apply h
+      intro x px
+      exists x
 
   theorem knaster_tarski
     (R : α → α → Prop)

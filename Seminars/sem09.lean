@@ -1,4 +1,10 @@
-import Mathlib
+import Mathlib.Algebra.Group.TypeTags.Basic
+import Mathlib.Algebra.Group.Equiv.Defs
+import Mathlib.Algebra.Ring.Hom.Defs
+import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.GroupTheory.Index
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic
 
 /-!
 # Seminar 9
@@ -282,6 +288,7 @@ end Quotients
 -/
 
 section hw
+
   variable {G : Type*} [Group G]
 
   -- ⊤ denotes G as a subgroup of G
@@ -289,7 +296,38 @@ section hw
 
   lemma two_cover (A B : Subgroup G) (h : ∀ x : G, x ∈ A ∨ x ∈ B) :
       A = ⊤ ∨ B = ⊤ := by
-    sorry
+    by_contra hne
+    obtain ⟨hAproper, hBproper⟩ := not_or.mp hne
+
+    -- найдутся a : a ∈ A, a ∉ B и b : b ∈ B, B ∉ A
+    obtain ⟨a, ha⟩ : ∃ a, a ∉ B := by
+      by_contra hAll
+      have hB : B = ⊤ := by
+        ext x
+        simp [not_exists_not.mp hAll x]
+      exact hBproper hB
+    obtain ⟨b, hb⟩ : ∃ b, b ∉ A := by
+      by_contra hAll
+      have hA : A = ⊤ := by
+        ext x
+        simp [not_exists_not.mp hAll x]
+      exact hAproper hA
+    have haA : a ∈ A := Or.elim (h a) id (λ haB ↦ absurd haB ha)
+    have hbB : b ∈ B := Or.elim (h b) (λ hbA ↦ absurd hbA hb) id
+
+    obtain hab | hab := h (a * b)
+    -- если ab ∈ A, то a⁻¹ab ∈ A, противоречие
+    · have hc : b ∈ A := by
+        have e : b = a⁻¹ * (a * b) := by group
+        rw [e]
+        exact A.mul_mem (A.inv_mem haA) hab
+      exact hb hc
+    -- если ab ∈ B, то abb⁻¹ ∈ B, противоречие
+    · have hc : a ∈ B := by
+        have e : a = a * b * b⁻¹ := by group
+        rw [e]
+        exact B.mul_mem hab (B.inv_mem hbB)
+      exact ha hc
 
   lemma three_cover_index_two (A B C : Subgroup G)
       (hA : A ≠ ⊤) (hB : B ≠ ⊤) (hC : C ≠ ⊤)
@@ -314,4 +352,5 @@ section hw
       ∃ (hN : (A ⊓ B ⊓ C).Normal),
       Nonempty (G ⧸ (A ⊓ B ⊓ C) ≃* C₂ × C₂) := by
     sorry
+
 end hw

@@ -245,10 +245,11 @@ end sem07
 open Classical
 
 section hw
+
   noncomputable example {f : α → β} (hf : Function.Surjective f) :
       {g : β → α // Function.RightInverse g f} := by
     -- unfold Function.Surjective at hf
-    let g : β → α := fun b => choose (hf b)
+    let g : β → α := λ b ↦ choose (hf b)
     refine ⟨g, ?_⟩
     -- unfold Function.RightInverse Function.LeftInverse
     intro b
@@ -280,30 +281,88 @@ section hw
 
   def B : Type := Quot step
 
+  -- helper: constructir
+  def B.mk (u : List Bool) : B := Quot.mk step u
+
   -- Equivalence class of empty list is 1
   instance : OfNat B 1 where
     ofNat := Quot.mk step []
 
+  -- helper: v ~ v' → (u ++ v) ~ (u ++ v')
+  theorem concatLists_left (u : List Bool) {v v' : List Bool} (h : step v v') :
+      step (u ++ v) (u ++ v') := by
+    induction h with
+    | cancel a b =>
+      rw [← List.append_assoc, ← List.append_assoc]
+      exact step.cancel (u ++ a) b
+
+  -- helper: u ~ u' → (u ++ v) ~ (u' ++ v)
+  theorem concatLists_right {u u' : List Bool} (v : List Bool) (h : step u u') :
+      step (u ++ v) (u' ++ v) := by
+    induction h with
+    | cancel a b =>
+      rw [List.append_assoc, List.append_assoc]
+      exact step.cancel a (b ++ v)
+
   -- Lift list contactenation to B
   instance : Mul B where
-    mul := sorry
+    mul x y := Quot.lift
+      (
+        -- берём слово u, представляющее x
+        fun u => Quot.lift
+          -- Берём слово v, представляющее y
+          -- склеиваем и возвращаем класс эквивалентности
+          (fun v => Quot.mk step (u ++ v))
+          -- проверим корректность по y, т.е. что step v v' → [u ++ v] = [u ++ v']
+          (fun _ _ h => Quot.sound (concatLists_left u h))
+          y
+      )
+      (
+        -- проверим корректность по x
+        -- заменяем класс y на конкретное слово v
+        -- После этого обе стороны вычисляются: [u ++ v] и [u' ++ v].
+        fun _ _ h => by
+          induction y using Quot.ind with
+          | mk v => exact Quot.sound (concatLists_right v h)
+      )
+      x
 
   example (x y z : B) : x * y * z = x * (y * z) := by
-    sorry
+    induction x using Quot.ind with
+    | mk u =>
+    induction y using Quot.ind with
+    | mk v =>
+    induction z using Quot.ind with
+    | mk w =>
+      show Quot.mk step (u ++ v ++ w) = Quot.mk step (u ++ (v ++ w))
+      simp
 
   example (x : B) : x * 1 = x := by
-    sorry
+    induction x using Quot.ind with
+    | mk u =>
+      show Quot.mk step (u ++ []) = Quot.mk step u
+      simp
 
   example (x : B) : 1 * x = x := by
-    sorry
+    induction x using Quot.ind with
+    | mk u =>
+      show Quot.mk step ([] ++ u) = Quot.mk step u
+      simp
 
   def L : B := Quot.mk step [false]
   def R : B := Quot.mk step [true]
 
+  -- helper: произведение классов -- это класс произведения слов
+  theorem B_mk_mul (u v : List Bool) : B.mk u  * B.mk v = B.mk (u ++ v) := rfl
+
   example : L * R = 1 := by
-    sorry
+    rw [L, R, <- B.mk, <- B.mk, B_mk_mul]
+    show B.mk [false, true] = B.mk []
+    apply Quot.sound
+    exact step.cancel [] []
 
   example : R * L ≠ 1 := by
+    rw [L, R, <- B.mk, <- B.mk, B_mk_mul]
     sorry
 
   instance : Pow B Nat where

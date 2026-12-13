@@ -2,7 +2,7 @@
 
 Форк репозитория одноимённого [курса в НМУ](https://mccme.ru/ru/nmu/courses-of-nmu/osen-20262027/nmu_autumn2026_formal_verification/) осеннего семестра 2026-го года.
 
-### Решения задач
+## Решения задач
 
 Решения заданий добавлены непосредственно в файлы семинаров:
 
@@ -14,13 +14,13 @@
 | 4 | Inductive types | [sem04.lean](Seminars/sem04.lean) | 3/5 | 2 |
 | 5 | Propositional equality | [sem05.lean](Seminars/sem05.lean) | 4/5 | 1 |
 | 6 | Typeclasses | [sem06.lean](Seminars/sem06.lean) | — | — |
-| 7 | Axioms and computation. Quotients | [sem07.lean](Seminars/sem07.lean) | 0/10 | 10 |
+| 7 | Axioms and computation. Quotients | [sem07.lean](Seminars/sem07.lean) | 7/10 | 3 |
 | 8 | Mathlib: filters and limits | [sem08.lean](Seminars/sem08.lean) | 0/3 | 3 |
 | 9 | Mathlib: additive and multiplicative APIs. Morphisms | [sem09.lean](Seminars/sem09.lean) | 0/5 | 5 |
 | 10 | Linear maps on generators and bases | [sem10.lean](Seminars/sem10.lean) | 0/3 | 3 |
-| | **Total** | | **36/62** | **26** |
+| | **Total** | | **43/62** | **19** |
 
-Выполнено: **36 из 62 (58%)**.
+Выполнено: **43 из 62 (69%)**.
 
 \* `ex5` в `sem01.lean` не может быть определен -- см. комментарий в файле.
 

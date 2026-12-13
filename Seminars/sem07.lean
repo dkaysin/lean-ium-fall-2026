@@ -3,6 +3,7 @@
 Axioms and computation. Quotients.
 -/
 
+namespace sem07
 
 /- Propositional extensionality -/
 
@@ -234,21 +235,38 @@ Additional axioms:
 - Native evaluation axioms
 -/
 
+end sem07
+
 
 /-!
 # Exercises
 -/
 
+open Classical
+
 section hw
   noncomputable example {f : α → β} (hf : Function.Surjective f) :
       {g : β → α // Function.RightInverse g f} := by
-    sorry
+    -- unfold Function.Surjective at hf
+    let g : β → α := fun b => choose (hf b)
+    refine ⟨g, ?_⟩
+    -- unfold Function.RightInverse Function.LeftInverse
+    intro b
+    exact choose_spec (hf b)
 
   def choice_from_surjective_right_inverse {α : Type}
       (h : ∀ {α β : Type}  {f : α → β}, Function.Surjective f →
           {g : β → α // Function.RightInverse g f}) :
       Nonempty α → α := by
-    sorry
+    have f : α → Unit := λ _ ↦ ()
+    intro ha
+    have hf : Function.Surjective f := by
+      unfold Function.Surjective
+      intro b
+      obtain ⟨a⟩ := ha
+      exact ⟨a, rfl⟩ -- любой элемент Unit это ()
+    have hg : {g : Unit → α // Function.RightInverse g f} := h hf
+    exact hg.val ()
 
   /--
   info: 'choice_from_surjective_right_inverse' does not depend on any axioms
@@ -302,4 +320,5 @@ section hw
       R ^ m * L ^ n = R ^ m' * L ^ n' →
       m = m' ∧ n = n' := by
     sorry
+
 end hw

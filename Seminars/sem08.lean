@@ -267,18 +267,73 @@ example {α : Type*} {l : Filter α} {u : α → ℝ} {a : ℝ}
 -/
 
 section hw
+
   -- F(x, y) := x²y / (x⁴ + y²)
   noncomputable def F (p : ℝ × ℝ) : ℝ :=
     p.1 ^ 2 * p.2 / (p.1 ^ 4 + p.2 ^ 2)
 
   example (a b : ℝ) :
       Tendsto (λ t ↦ F (a * t, b * t)) (𝓝 0) (𝓝 0) := by
-    sorry
+    -- упростим функцию из условия
+    let g := λ t ↦ a^2 * b * t / (a^4 * t^2 + b^2)
+    have hg : (λ t ↦ F (a * t, b * t)) = g := by
+      funext t
+      by_cases ht : t = 0
+      · simp [F, g, ht]
+      · simp [F, g]
+        field
+
+    rw [hg]
+    by_cases hb : b = 0
+    -- если b = 0, то g(t) = 0 / (a^4 * t^2) = 0
+    · unfold g
+      rw [hb]
+      simp
+    -- если b ≠ 0, то выведем предел из непрерывности в t = 0
+    · have hc : ContinuousAt g 0 :=
+        ContinuousAt.div (by fun_prop) (by fun_prop) (by simpa)
+      have hct := hc.tendsto
+      have hg0 : g 0 = 0 := by simp [g]
+      rw [hg0] at hct
+      exact hct
 
   example : ¬ContinuousAt F (0, 0) := by
+    intro hF
+    -- пусть точка подходит к 0 вдоль параболы y = x²
+    let g := λ t : ℝ ↦ if t = 0 then 0 else (1 / 2 : ℝ)
+    have hgt (t : ℝ) (ht : t ≠ 0) : g t = 1 / 2 := by simp [g, ht]
+
+    have hg : (λ t ↦ F (t, t ^ 2)) = g := by
+      funext t
+      by_cases ht : t = 0
+      · simp [F, g, ht]
+      · simp only [F, g, ht, ↓reduceIte]
+        field_simp
+        ring
+
+    -- если F непрерывна в (0, 0), то g непрерывна в t = 0
+    have hc : ContinuousAt g 0 := by
+      rw [← hg]
+      exact hF.comp_of_eq (by fun_prop) (by simp)
+    have hg0 : g 0 = 0 := by simp [g]
+    have h := hc.tendsto
+    rw [hg0] at h
+
+    -- но при t ≠ 0 имеем g t = 1/2, так что предел в проколотой окрестности равен 1/2
+    have h' : Tendsto g (𝓝[≠] 0) (𝓝 (1 / 2)) := by
+      rw [Metric.tendsto_nhdsWithin_nhds]
+      -- зафиксируем ε > 0
+      intro ε hε
+      -- тогда для δ = 1 ...
+      use 1, one_pos
+      intro t (ht : t ≠ 0) _
+      simp [hgt t ht]
+      exact hε
+
+    have oops := tendsto_nhds_unique (h.mono_left nhdsWithin_le_nhds) h'
+    simp at oops
+
+  example : ¬ ∃ a : ℝ, Tendsto (λ n : ℕ ↦ Real.sin n) atTop (𝓝 a) := by
     sorry
 
-  example :
-      ¬ ∃ a : ℝ, Tendsto (λ n : ℕ ↦ Real.sin n) atTop (𝓝 a) := by
-    sorry
 end hw

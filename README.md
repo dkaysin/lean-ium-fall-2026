@@ -15,12 +15,12 @@
 | 5 | Propositional equality | [sem05.lean](Seminars/sem05.lean) | 4/5 | 1 |
 | 6 | Typeclasses | [sem06.lean](Seminars/sem06.lean) | — | — |
 | 7 | Axioms and computation. Quotients | [sem07.lean](Seminars/sem07.lean) | 7/10 | 3 |
-| 8 | Mathlib: filters and limits | [sem08.lean](Seminars/sem08.lean) | 0/3 | 3 |
+| 8 | Mathlib: filters and limits | [sem08.lean](Seminars/sem08.lean) | 2/3 | 1 |
 | 9 | Mathlib: additive and multiplicative APIs. Morphisms | [sem09.lean](Seminars/sem09.lean) | 0/5 | 5 |
 | 10 | Linear maps on generators and bases | [sem10.lean](Seminars/sem10.lean) | 0/3 | 3 |
-| | **Total** | | **43/62** | **19** |
+| | **Total** | | **45/62** | **17** |
 
-Выполнено: **43 из 62 (69%)**.
+Выполнено: **45 из 62 (73%)**.
 
 \* `ex5` в `sem01.lean` не может быть определен -- см. комментарий в файле.
 

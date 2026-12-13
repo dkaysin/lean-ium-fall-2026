@@ -361,9 +361,32 @@ section hw
     apply Quot.sound
     exact step.cancel [] []
 
+  -- helper: для слова введем инвариант, который считает количество неспаренных true и false
+  def wordInvar (u : List Bool) : Nat × Nat :=
+    have reducer : Nat × Nat → Bool → Nat × Nat :=
+      λ ⟨m, n⟩ ↦ λ b ↦ match (m, n), b with
+        | (m, 0),     true  => (m+1, 0)
+        | (m, n+1),   true  => (m, n)
+        | (m, n),     false => (m, n+1)
+    u.foldl reducer (0, 0)
+
+  -- helper: докажем, что инвариант не меняется при step
+  theorem wordInvar_step (u v : List Bool) (h : step u v) :
+      wordInvar u = wordInvar v := by
+    induction h with
+    | cancel a b =>
+      simp only [wordInvar, List.foldl_append, List.foldl_cons]
+
+  -- helper: тогда можем задать инвариант класса
+  def B.invar : B → Nat × Nat := Quot.lift wordInvar wordInvar_step
+
   example : R * L ≠ 1 := by
-    rw [L, R, <- B.mk, <- B.mk, B_mk_mul]
-    sorry
+    intro h
+    have hRLi : B.invar (R * L) = (1, 1) := rfl
+    have h1i : B.invar 1 = (0, 0) := rfl
+    have heqi : (R * L).invar = B.invar 1 := congrArg B.invar h
+    rw [hRLi] at heqi; rw [h1i] at heqi
+    cases heqi
 
   instance : Pow B Nat where
     pow :=

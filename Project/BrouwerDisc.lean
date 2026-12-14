@@ -1,4 +1,8 @@
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # Теорема Брауэра о неподвижной точке для круга
@@ -45,20 +49,48 @@ def D : Set ℂ := {z | ‖z‖ ≤ 1}
 
 -- В качестве окружности `S¹` используем `Circle` из Mathlib
 
+-- Вложение окружности в круг
+def circleToD : C(Circle, D) where
+  toFun z := ⟨z, (Circle.norm_coe z).le⟩
+  continuous_toFun := by fun_prop
+
+-- Ретракция вдоль вложения `i : A → X`: непрерывное `r : X → A` с `r ∘ i = id`
+structure Retraction {A X : Type*} [TopologicalSpace A] [TopologicalSpace X]
+    (i : C(A, X)) where
+  r : C(X, A)
+  retract : r ∘ i = ContinuousMap.id A
+
 -- ## 1. Круг `D` односвязен
 
+instance D_simplyConnected : SimplyConnectedSpace D := by
+  sorry
 
 -- ## 2. Окружность не односвязна
 
+-- [TODO]
 
 -- ## 3. Ретракт односвязного пространства односвязен
 
+variable {A X : Type*} [TopologicalSpace A] [TopologicalSpace X]
+
+-- ретракт односвязного пространства односвязен
+theorem Retraction.simplyConnectedSpace [SimplyConnectedSpace X] {i : C(A, X)}
+    (ρ : Retraction i) : SimplyConnectedSpace A := by
+  sorry
 
 -- ## 4. Не существует ретракции `D → S¹`
 
+-- Не существует ретракции `D → S¹` вдоль `circleToD`
+theorem no_nonempty_retraction : ¬ Nonempty (Retraction circleToD) := by
+  sorry
 
 -- ## 5. Отображение без неподвижных точек задает ретракцию `D → S¹`
 
+-- Ретракция `x ↦ ray f x` круга на окружность (вдоль `circle_i`)
+noncomputable def retractionOfNoFixedPoint (f : C(D, D)) (hf : ∀ x, f x ≠ x) :
+    Retraction circleToD where
+  r := by sorry
+  retract := by sorry
 
 -- ## 6. Теорема
 
@@ -66,4 +98,8 @@ def D : Set ℂ := {z | ‖z‖ ≤ 1}
 -- тогда формула луча задает ретракцию `D → S¹`
 -- но такой ретракции не существует
 theorem brouwer_disc (f : C(D, D)) : ∃x, f x = x := by
-  sorry
+  by_contra h
+  rw [not_exists] at h
+  have r : Retraction circleToD := retractionOfNoFixedPoint f h
+  have ner : Nonempty (Retraction circleToD) := Nonempty.intro r
+  exact no_nonempty_retraction ner

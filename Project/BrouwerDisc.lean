@@ -5,9 +5,9 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
-# Теорема Брауэра о неподвижной точке для круга
+# Теорема Брауэра о неподвижной точке для диска
 
-Всякое непрерывное отображение замкнутого круга `D = {z : ‖z‖ ≤ 1} ⊆ ℂ` в себя
+Всякое непрерывное отображение замкнутого диска `D = {z : ‖z‖ ≤ 1} ⊆ ℂ` в себя
 имеет неподвижную точку.
 
 ### Идея доказательства.
@@ -17,11 +17,11 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Отображение $r : D \to S^1$ непрерывно и тождественно на $S^1$,
 то есть $S^1$ -- ретракт $D$.
 Ретракт односвязного пространства односвязен.
-Круг выпуклый, поэтому односвязен, но окружность не односвязна.
+Диск выпуклый, поэтому односвязен, но окружность не односвязна.
 
 ### Предварительный план
 
-1. Круг `D` односвязен.
+1. Диск `D` односвязен.
 2. Окружность не односвязна.
 3. Ретракт непустого односвязного пространства односвязен.
 4. Не существует ретракции `D → S¹`.
@@ -49,7 +49,7 @@ def D : Set ℂ := {z | ‖z‖ ≤ 1}
 
 -- В качестве окружности `S¹` используем `Circle` из Mathlib
 
--- Вложение окружности в круг
+-- Вложение окружности в диск
 def circleToD : C(Circle, D) where
   toFun z := ⟨z, (Circle.norm_coe z).le⟩
   continuous_toFun := by fun_prop
@@ -60,10 +60,26 @@ structure Retraction {A X : Type*} [TopologicalSpace A] [TopologicalSpace X]
   r : C(X, A)
   retract : r ∘ i = ContinuousMap.id A
 
--- ## 1. Круг `D` односвязен
+-- ## 1. Диск `D` односвязен
 
+-- D -- выпуклое подмножество
+theorem D_convex : Convex ℝ D := by
+  intro x hx y hy a b ha hb hab
+  rw [D, Set.mem_ofPred_eq] at hx hy
+  calc ‖a • x + b • y‖ ≤ ‖a • x‖ + ‖b • y‖ :=
+    norm_add_le _ _
+    _ = a * ‖x‖ + b * ‖y‖ := by
+      rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
+    _ ≤ a * 1 + b * 1 := by gcongr
+    _ = 1 := by simpa
+
+-- непустое выпуклое подмножество стягиваемо, значит односвзяно
 instance D_simplyConnected : SimplyConnectedSpace D := by
-  sorry
+  have hne : D.Nonempty := by
+    have h0 : 0 ∈ D := by simp [D]
+    exact ⟨0, h0⟩
+  have : ContractibleSpace D := D_convex.contractibleSpace hne
+  exact SimplyConnectedSpace.ofContractible D
 
 -- ## 2. Окружность не односвязна
 
@@ -86,7 +102,7 @@ theorem no_nonempty_retraction : ¬ Nonempty (Retraction circleToD) := by
 
 -- ## 5. Отображение без неподвижных точек задает ретракцию `D → S¹`
 
--- Ретракция `x ↦ ray f x` круга на окружность (вдоль `circle_i`)
+-- Ретракция `x ↦ ray f x` диска на окружность (вдоль `circle_i`)
 noncomputable def retractionOfNoFixedPoint (f : C(D, D)) (hf : ∀ x, f x ≠ x) :
     Retraction circleToD where
   r := by sorry

@@ -14,13 +14,13 @@
 | 4 | Inductive types | [sem04.lean](Seminars/sem04.lean) | 4/5 | 1 |
 | 5 | Propositional equality | [sem05.lean](Seminars/sem05.lean) | 4/5 | 1 |
 | 6 | Typeclasses | [sem06.lean](Seminars/sem06.lean) | — | — |
-| 7 | Axioms and computation. Quotients | [sem07.lean](Seminars/sem07.lean) | 8/10 | 2 |
+| 7 | Axioms and computation. Quotients | [sem07.lean](Seminars/sem07.lean) | 9/10 | 1 |
 | 8 | Mathlib: filters and limits | [sem08.lean](Seminars/sem08.lean) | 2/3 | 1 |
 | 9 | Mathlib: additive and multiplicative APIs. Morphisms | [sem09.lean](Seminars/sem09.lean) | 1/5 | 4 |
 | 10 | Linear maps on generators and bases | [sem10.lean](Seminars/sem10.lean) | 0/3 | 3 |
-| | **Total** | | **48/62** | **14** |
+| | **Total** | | **49/62** | **13** |
 
-Выполнено: **48 из 62 (77%)**.
+Выполнено: **49 из 62 (79%)**.
 
 \* `ex5` в `sem01.lean` не может быть определен -- см. комментарий в файле.
 

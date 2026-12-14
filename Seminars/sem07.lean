@@ -246,6 +246,8 @@ open Classical
 
 section hw
 
+  /-! ## Задание 1 -/
+
   noncomputable example {f : α → β} (hf : Function.Surjective f) :
       {g : β → α // Function.RightInverse g f} := by
     -- unfold Function.Surjective at hf
@@ -254,6 +256,8 @@ section hw
     -- unfold Function.RightInverse Function.LeftInverse
     intro b
     exact choose_spec (hf b)
+
+  /-! ## Задание 2 -/
 
   def choice_from_surjective_right_inverse {α : Type}
       (h : ∀ {α β : Type}  {f : α → β}, Function.Surjective f →
@@ -275,7 +279,6 @@ section hw
   #guard_msgs in
   #print axioms choice_from_surjective_right_inverse
 
-
   inductive step : List Bool → List Bool → Prop where
   | cancel (u v : List Bool) : step (u ++ false :: true :: v) (u ++ v)
 
@@ -287,6 +290,8 @@ section hw
   -- Equivalence class of empty list is 1
   instance : OfNat B 1 where
     ofNat := Quot.mk step []
+
+  /-! ## Задание 3 -/
 
   -- helper: v ~ v' → (u ++ v) ~ (u ++ v')
   theorem concatLists_left (u : List Bool) {v v' : List Bool} (h : step v v') :
@@ -327,7 +332,9 @@ section hw
       )
       x
 
-  example (x y z : B) : x * y * z = x * (y * z) := by
+  /-! ## Задание 4 -/
+
+  theorem B.mul_assoc (x y z : B) : x * y * z = x * (y * z) := by
     induction x using Quot.ind with
     | mk u =>
     induction y using Quot.ind with
@@ -337,11 +344,15 @@ section hw
       show Quot.mk step (u ++ v ++ w) = Quot.mk step (u ++ (v ++ w))
       simp
 
-  example (x : B) : x * 1 = x := by
+  /-! ## Задание 5 -/
+
+  theorem B.mul_one (x : B) : x * 1 = x := by
     induction x using Quot.ind with
     | mk u =>
       show Quot.mk step (u ++ []) = Quot.mk step u
       simp
+
+  /-! ## Задание 6 -/
 
   example (x : B) : 1 * x = x := by
     induction x using Quot.ind with
@@ -352,6 +363,8 @@ section hw
   def L : B := Quot.mk step [false]
   def R : B := Quot.mk step [true]
 
+  /-! ## Задание 7 -/
+
   -- helper: произведение классов -- это класс произведения слов
   theorem B_mk_mul (u v : List Bool) : B.mk u  * B.mk v = B.mk (u ++ v) := rfl
 
@@ -361,14 +374,17 @@ section hw
     apply Quot.sound
     exact step.cancel [] []
 
+  /-! ## Задание 8 -/
+
+  -- helper: шаг расчета инварианта
+  def invarStep : Nat × Nat → Bool → Nat × Nat
+    | (m, n),     false => (m, n + 1)
+    | (m, 0),     true  => (m + 1, 0)
+    | (m, n + 1), true  => (m, n)
+
   -- helper: для слова введем инвариант, который считает количество неспаренных true и false
   def wordInvar (u : List Bool) : Nat × Nat :=
-    have reducer : Nat × Nat → Bool → Nat × Nat :=
-      λ ⟨m, n⟩ ↦ λ b ↦ match (m, n), b with
-        | (m, 0),     true  => (m+1, 0)
-        | (m, n+1),   true  => (m, n)
-        | (m, n),     false => (m, n+1)
-    u.foldl reducer (0, 0)
+    u.foldl invarStep (0, 0)
 
   -- helper: докажем, что инвариант не меняется при step
   theorem wordInvar_step (u v : List Bool) (h : step u v) :
@@ -376,6 +392,7 @@ section hw
     induction h with
     | cancel a b =>
       simp only [wordInvar, List.foldl_append, List.foldl_cons]
+      rfl
 
   -- helper: тогда можем задать инвариант класса
   def B.invar : B → Nat × Nat := Quot.lift wordInvar wordInvar_step
@@ -388,6 +405,8 @@ section hw
     rw [hRLi] at heqi; rw [h1i] at heqi
     cases heqi
 
+  /-! ## Задание 9 -/
+
   instance : Pow B Nat where
     pow :=
       let rec pow' b
@@ -398,9 +417,46 @@ section hw
   example (x : B) : ∃ m n : Nat, x = R ^ m * L ^ n := by
     sorry
 
+  /-! ## Задание 10 -/
+
+  -- helper: умножение справа на букву -- это один шаг invarStep
+  theorem invar_mul_letter (x : B) (c : Bool) :
+      (x * B.mk [c]).invar = invarStep x.invar c := by
+    induction x using Quot.ind with
+    | mk u => exact List.foldl_append ..
+
+  -- helper: инвариант R^m
+  theorem invar_R_pow (m : Nat) : (R ^ m).invar = (m, 0) := by
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      rw [show R ^ (m + 1) = R ^ m * B.mk [true] from rfl, invar_mul_letter, ih]
+      rfl
+
+  -- helper: умножение справа на L^n увеличивает вторую координату на n
+  theorem invar_mul_L_pow (x : B) (a b n : Nat) (h : x.invar = (a, b)) :
+      (x * L ^ n).invar = (a, b + n) := by
+    induction n with
+    | zero =>
+      rw [show L ^ 0 = 1 from rfl, B.mul_one]
+      exact h
+    | succ n ih =>
+      rw [show L ^ (n + 1) = L ^ n * B.mk [false] from rfl, ← B.mul_assoc,
+        invar_mul_letter, ih]
+      rfl
+
+  -- helper: инвариант класса в нормальной форме
+  theorem normFormInvar (m n : Nat) : (R ^ m * L ^ n).invar = (m, n) := by
+    have hI := invar_mul_L_pow _ m 0 n (invar_R_pow m)
+    rw [hI, Nat.zero_add]
+
   example (m n m' n' : Nat) :
       R ^ m * L ^ n = R ^ m' * L ^ n' →
       m = m' ∧ n = n' := by
-    sorry
+    intro h
+    have hI := congrArg B.invar h
+    rw [normFormInvar, normFormInvar] at hI
+    simp at hI
+    exact hI
 
 end hw

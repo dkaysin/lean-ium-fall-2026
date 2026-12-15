@@ -143,20 +143,26 @@ theorem no_nonempty_retraction : ¬ Nonempty (Retraction circleToD) := by
 
 -- ## 5. Отображение без неподвижных точек задает ретракцию `D → S¹`
 
+variable (f : C(D, D)) (hf : ∀ x, f x ≠ x)
+
 -- Отображение `D → S¹`:
 -- точка пересечения луча из `f x` через `x` с окружностью.
-def ray (f : C(D, D)) (hf : ∀ x, f x ≠ x) (x : D) : Circle :=
+def ray (x : D) : Circle :=
   sorry
 
 -- отображение `ray` непрерывно
-theorem ray_continuous (f : C(D, D)) (hf : ∀ x, f x ≠ x) : Continuous (ray f hf) := by
+theorem ray_continuous : Continuous ray := by
+  sorry
+
+-- на окружности `ray` тождественное отображение
+theorem ray_circleToD (z : Circle) :
+    ray (circleToD z) = z := by
   sorry
 
 -- Ретракция `x ↦ ray f x` диска на окружность (вдоль `circleToD`)
-def retractionOfNoFixedPoint (f : C(D, D)) (hf : ∀ x, f x ≠ x) :
-    Retraction circleToD where
-  r := ⟨ray f hf, ray_continuous f hf⟩
-  retract := sorry
+def retractionOfNoFixedPoint : Retraction circleToD where
+  r := ⟨ray, ray_continuous⟩
+  retract := ContinuousMap.ext ray_circleToD
 
 -- ## 6. Теорема
 
@@ -166,6 +172,6 @@ def retractionOfNoFixedPoint (f : C(D, D)) (hf : ∀ x, f x ≠ x) :
 theorem brouwer_disc (f : C(D, D)) : ∃x, f x = x := by
   by_contra h
   rw [not_exists] at h
-  have r : Retraction circleToD := retractionOfNoFixedPoint f h
+  have r : Retraction circleToD := retractionOfNoFixedPoint
   have ner : Nonempty (Retraction circleToD) := Nonempty.intro r
   exact no_nonempty_retraction ner

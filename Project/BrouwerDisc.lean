@@ -136,7 +136,10 @@ theorem Retraction.simplyConnectedSpace [SimplyConnectedSpace X] [Nonempty A]
 
 -- Не существует ретракции `D → S¹` вдоль `circleToD`
 theorem no_nonempty_retraction : ¬ Nonempty (Retraction circleToD) := by
-  sorry
+  intro h
+  obtain ⟨ρ⟩ := h
+  have hS : SimplyConnectedSpace Circle := ρ.simplyConnectedSpace
+  exact circle_not_simplyConnected hS
 
 -- ## 5. Отображение без неподвижных точек задает ретракцию `D → S¹`
 

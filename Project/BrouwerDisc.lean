@@ -143,11 +143,20 @@ theorem no_nonempty_retraction : ¬ Nonempty (Retraction circleToD) := by
 
 -- ## 5. Отображение без неподвижных точек задает ретракцию `D → S¹`
 
--- Ретракция `x ↦ ray f x` диска на окружность (вдоль `circle_i`)
-noncomputable def retractionOfNoFixedPoint (f : C(D, D)) (hf : ∀ x, f x ≠ x) :
+-- Отображение `D → S¹`:
+-- точка пересечения луча из `f x` через `x` с окружностью.
+def ray (f : C(D, D)) (hf : ∀ x, f x ≠ x) (x : D) : Circle :=
+  sorry
+
+-- отображение `ray` непрерывно
+theorem ray_continuous (f : C(D, D)) (hf : ∀ x, f x ≠ x) : Continuous (ray f hf) := by
+  sorry
+
+-- Ретракция `x ↦ ray f x` диска на окружность (вдоль `circleToD`)
+def retractionOfNoFixedPoint (f : C(D, D)) (hf : ∀ x, f x ≠ x) :
     Retraction circleToD where
-  r := by sorry
-  retract := by sorry
+  r := ⟨ray f hf, ray_continuous f hf⟩
+  retract := sorry
 
 -- ## 6. Теорема
 

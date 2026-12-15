@@ -83,7 +83,9 @@ instance D_simplyConnected : SimplyConnectedSpace D := by
 
 -- ## 2. Окружность не односвязна
 
--- [TODO]
+-- окружность `Circle` не односвязна
+theorem circle_not_simplyConnected : ¬ SimplyConnectedSpace Circle := by
+  sorry
 
 -- ## 3. Ретракт односвязного пространства односвязен
 

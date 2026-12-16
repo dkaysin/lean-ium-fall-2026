@@ -3,6 +3,7 @@ import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
+import Project.CircleNotSimplyConnected
 import Project.Retraction
 import Project.BrouwerDiscRay
 
@@ -72,9 +73,8 @@ instance D_simplyConnected : SimplyConnectedSpace D := by
 
 -- ## 2. Окружность не односвязна
 
--- окружность `Circle` не односвязна
-theorem circle_not_simplyConnected : ¬ SimplyConnectedSpace Circle := by
-  sorry
+-- В `Project/CircleNotSimplyConnected.lean`:
+-- доказано `circle_not_simplyConnected`
 
 -- ## 3. Ретракт односвязного пространства односвязен
 

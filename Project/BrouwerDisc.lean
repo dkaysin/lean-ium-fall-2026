@@ -2,7 +2,10 @@ import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+import Project.Retraction
+import Project.BrouwerDiscRay
+
 
 /-!
 # Теорема Брауэра о неподвижной точке для диска
@@ -43,35 +46,10 @@ NB! в v4.35 Mathlib'а добавили ряд полезных лемм про
 -/
 
 
--- ## 0. Определения
-
-def D : Set ℂ := {z | ‖z‖ ≤ 1}
-
--- В качестве окружности `S¹` используем `Circle` из Mathlib
-
--- Вложение окружности в диск
-def circleToD : C(Circle, D) where
-  toFun z := ⟨z, (Circle.norm_coe z).le⟩
-  continuous_toFun := by fun_prop
-
--- Ретракция вдоль вложения `i : A → X`: непрерывное `r : X → A` с `r ∘ i = id`
-structure Retraction {A X : Type*} [TopologicalSpace A] [TopologicalSpace X]
-    (i : C(A, X)) where
-  r : C(X, A)
-  retract : r.comp i = ContinuousMap.id A
-
-variable {A X : Type*} [TopologicalSpace A] [TopologicalSpace X] {i : C(A, X)}
-
--- `r ∘ i = id` поточечно
-theorem Retraction.retract_pointwise (ρ : Retraction i) (a : A) : ρ.r (i a) = a :=
-  DFunLike.congr_fun ρ.retract a
-
--- ретракция сюръективна
-theorem Retraction.surjective (ρ : Retraction i) : Function.Surjective ρ.r := by
-  intro a
-  exact ⟨i a, ρ.retract_pointwise a⟩
-
 -- ## 1. Диск `D` односвязен
+
+-- В `Project/BrouwerDiscRay.lean`,:
+-- определены диск `D`, вложение окружности в диск `circleToD`
 
 -- D -- выпуклое подмножество
 theorem D_convex : Convex ℝ D := by
@@ -100,37 +78,8 @@ theorem circle_not_simplyConnected : ¬ SimplyConnectedSpace Circle := by
 
 -- ## 3. Ретракт односвязного пространства односвязен
 
-open CategoryTheory FundamentalGroupoid
-
-theorem Retraction.simplyConnectedSpace [SimplyConnectedSpace X] [Nonempty A]
-    (ρ : Retraction i) : SimplyConnectedSpace A := by
-  -- критерий односвязности:
-  -- пространство односвязно ↔
-  -- · линейно связно
-  -- · между любыми двумя точками ровно один класс гомотопии
-  rw [simply_connected_iff_paths_homotopic]
-  constructor
-  · exact Function.Surjective.pathConnectedSpace ρ.surjective ρ.r.continuous
-  · intro a b
-    constructor
-    intro p q
-    -- r ∘ i поднимается в фундаментальный группоид
-    let i' := FundamentalGroupoid.map i
-    let r' := FundamentalGroupoid.map ρ.r
-    have hF : i' ⋙ r' = 𝟭 (FundamentalGroupoid A) := by
-      rw [<-FundamentalGroupoid.map_comp, <-FundamentalGroupoid.map_id, ρ.retract]
-    -- i' инъективен на морфизмах
-    -- поэтому достаточно `i' p = i' q`
-    have hFaith : i'.Faithful := Functor.Faithful.of_comp_eq hF
-    apply i'.map_injective (X := ⟨a⟩) (Y := ⟨b⟩)
-    -- а в односвязном `X` между `i a` и `i b` ровно один класс путей:
-    -- выбираем представителей `γ₁ γ₂ : Path a b` классов `p q`
-    obtain ⟨γ₁⟩ := p
-    obtain ⟨γ₂⟩ := q
-    -- классы равны, если представители гомотопны
-    apply Quotient.sound
-    -- пути `i ∘ γ₁` и `i ∘ γ₂` из `i a` в `i b` гомотопны, т.к. `X` односвязно
-    exact SimplyConnectedSpace.paths_homotopic (γ₁.map i.continuous) (γ₂.map i.continuous)
+-- В `Project/Retraction.lean`:
+-- определена ретракция `Retraction`, доказано `Retraction.simplyConnectedSpace`
 
 -- ## 4. Не существует ретракции `D → S¹`
 
@@ -143,26 +92,8 @@ theorem no_nonempty_retraction : ¬ Nonempty (Retraction circleToD) := by
 
 -- ## 5. Отображение без неподвижных точек задает ретракцию `D → S¹`
 
-variable (f : C(D, D)) (hf : ∀ x, f x ≠ x)
-
--- Отображение `D → S¹`:
--- точка пересечения луча из `f x` через `x` с окружностью.
-def ray (x : D) : Circle :=
-  sorry
-
--- отображение `ray` непрерывно
-theorem ray_continuous : Continuous ray := by
-  sorry
-
--- на окружности `ray` тождественное отображение
-theorem ray_circleToD (z : Circle) :
-    ray (circleToD z) = z := by
-  sorry
-
--- Ретракция `x ↦ ray f x` диска на окружность (вдоль `circleToD`)
-def retractionOfNoFixedPoint : Retraction circleToD where
-  r := ⟨ray, ray_continuous⟩
-  retract := ContinuousMap.ext ray_circleToD
+-- В `Project/BrouwerDiscRay.lean`:
+-- определен луч `ray`, доказано `retractionOfNoFixedPoint`
 
 -- ## 6. Теорема
 
@@ -172,6 +103,6 @@ def retractionOfNoFixedPoint : Retraction circleToD where
 theorem brouwer_disc (f : C(D, D)) : ∃x, f x = x := by
   by_contra h
   rw [not_exists] at h
-  have r : Retraction circleToD := retractionOfNoFixedPoint
+  have r : Retraction circleToD := retractionOfNoFixedPoint f h
   have ner : Nonempty (Retraction circleToD) := Nonempty.intro r
   exact no_nonempty_retraction ner

@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.InnerProductSpace.Continuous
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 import Project.Retraction
@@ -17,26 +18,29 @@ def circleToD : C(Circle, D) where
 
 -- ## Луч
 
-section Ray
-
 variable (f : C(D, D)) (hf : ∀ x, f x ≠ x)
 
--- Отображение `D → S¹`:
--- точка пересечения луча из `f x` через `x` с окружностью
-noncomputable def ray (f : C(D, D)) (_hf : ∀ x, f x ≠ x) (x : D) : Circle :=
+-- единичный вектор вектора `x - (f x)`: `(x - f x) / ‖x - f x‖`
+noncomputable def ray_dir (x : D) : ℂ := ((x : ℂ) - f x) • ‖(x : ℂ) - f x‖⁻¹
+
+-- `t ∈ ℝ`, для которого луч `x + t * ray_dir` пересекается с окружностью
+def ray_t (x : D) : ℝ :=
+  sorry
+
+-- точка пересечения луча из `f x` через `x` с окружностью, `x + t v`
+def ray (x : D) : Circle := by
   sorry
 
 -- отображение `ray` непрерывно
-theorem ray_continuous : Continuous (ray f hf) := by
+theorem ray_continuous : Continuous ray := by
   sorry
 
--- на окружности `ray` -- тождественное отображение
-theorem ray_circleToD (z : Circle) : ray f hf (circleToD z) = z := by
+-- на границе диска `ray` -- тождественное отображение
+theorem ray_circleToD (z : Circle) :
+    ray (circleToD z) = z := by
   sorry
 
 -- Ретракция `x ↦ ray f x` диска на окружность (вдоль `circleToD`)
-noncomputable def retractionOfNoFixedPoint : Retraction circleToD where
-  r := ⟨ray f hf, ray_continuous f hf⟩
-  retract := ContinuousMap.ext (ray_circleToD f hf)
-
-end Ray
+def retractionOfNoFixedPoint : Retraction circleToD where
+  r := ⟨ray, ray_continuous⟩
+  retract := ContinuousMap.ext ray_circleToD

@@ -16,6 +16,41 @@ def circleToD : C(Circle, D) where
   toFun z := ⟨z, (Circle.norm_coe z).le⟩
   continuous_toFun := by fun_prop
 
+-- ## Пересечение луча с окружностью
+
+open RealInnerProductSpace
+
+-- Луч `x + t v`, `t ≥ 0`, с началом `‖x‖ ≤ 1` и направлением `‖v‖ = 1`.
+-- Найдем `t`, при котором точка луча лежит на окружности: `‖x + t v‖² = 1`,
+-- т.е. `t² + 2 ⟪x, v⟫ t + ‖x‖² - 1 = 0` (скалярное произведение в `ℝ²`).
+-- Берем набольший корень `t = -⟪x, v⟫ + √(⟪x, v⟫² + 1 - ‖x‖²)`.
+noncomputable def hit_t (x v : ℂ) : ℝ :=
+  -⟪x, v⟫ + √(⟪x, v⟫ ^ 2 + 1 - ‖x‖ ^ 2)
+
+-- при `‖x‖ ≤ 1` и `‖v‖ = 1` точка `x + t v` лежит на окружности
+theorem hit_circle {x v : ℂ} (hx : ‖x‖ ≤ 1) (hv : ‖v‖ = 1) :
+    ‖x + hit_t x v • v‖ = 1 := by
+  -- раскрываем `t = -⟪x, v⟫ + √y`, где `y = ⟪x, v⟫² + 1 - ‖x‖²` -- подкоренное выражение
+  rw [hit_t]
+  set y := ⟪x, v⟫ ^ 2 + 1 - ‖x‖ ^ 2
+  -- подкоренное выражение неотрицательно, так как `‖x‖ ≤ 1`
+  have hnNeg : 0 ≤ y := by
+    have := sq_nonneg (⟪x, v⟫)
+    have := norm_nonneg x
+    nlinarith
+  have hs : √y ^ 2 = y := Real.sq_sqrt hnNeg
+  -- достаточно доказать `‖x + t v‖² = 1²`: обе части неотрицательны
+  rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one]
+  -- квадрат нормы суммы: `‖x + t v‖² = ‖x‖² + 2 ⟪x, t v⟫ + ‖t v‖²`
+  rw [norm_add_sq_real]
+  -- выносим скаляр: `⟪x, t v⟫ = t ⟪x, v⟫`
+  rw [real_inner_smul_right]
+  -- `‖t v‖ = ‖t‖ ‖v‖ = ‖t‖`, так как `‖v‖ = 1`
+  rw [norm_smul, hv, mul_one]
+  -- `‖t‖² = |t|² = t²`
+  rw [Real.norm_eq_abs, sq_abs]
+  nlinarith
+
 -- ## Луч
 
 variable (f : C(D, D)) (hf : ∀ x, f x ≠ x)
@@ -24,29 +59,17 @@ variable (f : C(D, D)) (hf : ∀ x, f x ≠ x)
 noncomputable def ray_dir (x : D) : ℂ := ((x : ℂ) - f x) • ‖(x : ℂ) - f x‖⁻¹
 
 -- `‖v‖ = 1`, так как `x - f x ≠ 0`
-theorem norm_ray_dir (x : D) (hx : f x ≠ x) : ‖ray_dir f x‖ = 1 := by
+theorem norm_ray_dir (x : D) (hfx : f x ≠ x) : ‖ray_dir f x‖ = 1 := by
   have h : ‖(x : ℂ) - f x‖ ≠ 0 :=
-    norm_ne_zero_iff.mpr (sub_ne_zero.mpr fun h ↦ hx (Subtype.ext h.symm))
+    norm_ne_zero_iff.mpr (sub_ne_zero.mpr fun h ↦ hfx (Subtype.ext h.symm))
   simp [ray_dir, h]
 
--- найдем `t ∈ ℝ`, для которого луч `x + t * ray_dir` пересекается с окружностью
--- нам нужно решить уравнение `‖x + t v‖² = 1`
--- это `t² + 2 ⟪x, v⟫ t + ‖x‖² = 1`, где скалярное произведение берем в `ℝ^2`
-noncomputable def ray_b (x : D) : ℝ := inner ℝ (x : ℂ) (ray_dir f x)
--- `‖x + t v‖² = 1` -- это уравнение `t² + 2 b t + ‖x‖² - 1 = 0`
--- вычислим (дискриминант / 4):
-noncomputable def ray_disc (x : D) : ℝ := ray_b f x ^ 2 + 1 - ‖(x : ℂ)‖ ^ 2
-
--- заметим: дискриминант неотрицателен, так как `‖x‖ ≤ 1`
--- больший корень: `t = -b + √(b² + 1 - ‖x‖²)`
-noncomputable def ray_t (x : D) : ℝ := -ray_b f x + √(ray_disc f x)
-
 -- точка пересечения луча из `f x` через `x` с окружностью, как комплексное число: `x + t v`
-noncomputable def ray_point (x : D) : ℂ := (x : ℂ) + ray_t f x • ray_dir f x
+noncomputable def ray_point (x : D) : ℂ := (x : ℂ) + hit_t x (ray_dir f x) • ray_dir f x
 
--- точка `x + t v` лежит на окружности
-theorem norm_ray_point (x : D) (hfx : f x ≠ x) : ‖ray_point f x‖ = 1 := by
-  sorry
+-- точка `x + t v` лежит на окружности: `‖x‖ ≤ 1` и `‖v‖ = 1`
+theorem norm_ray_point (x : D) (hfx : f x ≠ x) : ‖ray_point f x‖ = 1 :=
+  hit_circle x.property (norm_ray_dir f x hfx)
 
 -- все точки `ray_point` лежат на окружности
 theorem ray_point_mem_circle (hf : ∀ x, f x ≠ x) :
@@ -68,7 +91,7 @@ theorem ray_dir_continuous (hf : ∀ x, f x ≠ x) : Continuous (ray_dir f) := b
 -- точка `x + t v` непрерывно зависит от `x`
 theorem ray_point_continuous (hf : ∀ x, f x ≠ x) : Continuous (ray_point f) := by
   have hv := ray_dir_continuous f hf
-  unfold ray_point ray_t ray_disc ray_b
+  unfold ray_point hit_t
   fun_prop
 
 -- отображение `ray` непрерывно: это `ray_point` со значениями в подпространстве `Circle ⊆ ℂ`

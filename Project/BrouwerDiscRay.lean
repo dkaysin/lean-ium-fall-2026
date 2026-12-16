@@ -16,6 +16,9 @@ def circleToD : C(Circle, D) where
   toFun z := ⟨z, (Circle.norm_coe z).le⟩
   continuous_toFun := by fun_prop
 
+-- точка окружности как точка диска -- это то же комплексное число
+theorem circle_to_C (z : Circle) : ((circleToD z : D) : ℂ) = z := rfl
+
 -- ## Пересечение луча с окружностью
 
 open RealInnerProductSpace
@@ -51,12 +54,18 @@ theorem hit_circle {x v : ℂ} (hx : ‖x‖ ≤ 1) (hv : ‖v‖ = 1) :
   rw [Real.norm_eq_abs, sq_abs]
   nlinarith
 
+-- если `x` на окружности и `v` смотрит наружу (`⟪x, v⟫ ≥ 0`), то `t = 0`
+theorem circle_hit_t_zero {x v : ℂ} (hx : ‖x‖ = 1) (hb : 0 ≤ ⟪x, v⟫) :
+    hit_t x v = 0 := by
+  rw [hit_t, hx]
+  rw [one_pow, add_sub_cancel_right, Real.sqrt_sq hb, neg_add_cancel]
+
 -- ## Луч
 
 variable (f : C(D, D)) (hf : ∀ x, f x ≠ x)
 
 -- единичный вектор вектора `x - (f x)`: `(x - f x) / ‖x - f x‖`
-noncomputable def ray_dir (x : D) : ℂ := ((x : ℂ) - f x) • ‖(x : ℂ) - f x‖⁻¹
+noncomputable def ray_dir (x : D) : ℂ := ‖(x : ℂ) - f x‖⁻¹ • ((x : ℂ) - f x)
 
 -- `‖v‖ = 1`, так как `x - f x ≠ 0`
 theorem norm_ray_dir (x : D) (hfx : f x ≠ x) : ‖ray_dir f x‖ = 1 := by
@@ -99,8 +108,41 @@ theorem ray_continuous : Continuous (ray f hf) :=
   (ray_point_continuous f hf).codRestrict (ray_point_mem_circle f hf)
 
 -- на границе диска `ray` -- тождественное отображение
-theorem ray_circleToD (z : Circle) : ray f hf (circleToD z) = z := by
-  sorry
+-- на окружности направление `v` смотрит наружу: `⟪z, v⟫ ≥ 0`
+theorem inner_ray_dir_nonneg (z : Circle) : 0 ≤ ⟪(z : ℂ), ray_dir f (circleToD z)⟫ := by
+  set w : ℂ := (f (circleToD z) : ℂ)
+  -- неравенство Коши-Буняковского
+  have hcs := real_inner_le_norm (z : ℂ) w
+  rw [Circle.norm_coe, one_mul] at hcs
+  have hw : ‖w‖ ≤ 1 := (f (circleToD z)).property
+  unfold ray_dir
+  rw [circle_to_C]
+  -- `⟪z, v⟫ = ‖z - f z‖⁻¹ ⟪z, z - f z⟫`
+  rw [real_inner_smul_right]
+  -- первый множитель неотрицателен
+  have ha : 0 ≤ ‖(z : ℂ) - w‖⁻¹ := by positivity
+  -- второй: `⟪z, z - f z⟫ = ‖z‖² - ⟪z, f z⟫ = 1 - ⟪z, f z⟫ ≥ 0`
+  have hb : 0 ≤ ⟪(z : ℂ), (z : ℂ) - w⟫ := by
+    rw [inner_sub_right, real_inner_self_eq_norm_sq, Circle.norm_coe]
+    linarith
+  apply mul_nonneg ha hb
+
+-- на окружности `ray_point z = z` (равенство комплексных чисел)
+theorem ray_point_circleToD (z : Circle) : ray_point f (circleToD z) = z := by
+  -- направление `v` смотрит наружу
+  have hb : 0 ≤ ⟪(z : ℂ), ray_dir f (circleToD z)⟫ := inner_ray_dir_nonneg f z
+  -- `ray_point z = z + t • v`
+  rw [ray_point, circle_to_C]
+  set t := hit_t z (ray_dir f (circleToD z))
+  have ht : t = 0 := circle_hit_t_zero (Circle.norm_coe z) hb
+  -- `z + t * v = z + 0 * v = z`
+  rw [ht]
+  simp
+
+-- на границе диска `ray` -- тождественное отображение:
+-- точки окружности равны, если равны соответствующие комплексные числа
+theorem ray_circleToD (z : Circle) : ray f hf (circleToD z) = z :=
+  Circle.ext (ray_point_circleToD f z)
 
 -- Ретракция `x ↦ ray f x` диска на окружность (вдоль `circleToD`)
 noncomputable def retractionOfNoFixedPoint : Retraction circleToD where

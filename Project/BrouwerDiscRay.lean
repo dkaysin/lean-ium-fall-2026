@@ -48,16 +48,32 @@ noncomputable def ray_point (x : D) : ℂ := (x : ℂ) + ray_t f x • ray_dir f
 theorem norm_ray_point (x : D) (hfx : f x ≠ x) : ‖ray_point f x‖ = 1 := by
   sorry
 
--- число и доказательство, что его модуль равен 1
-def toCircle (w : ℂ) (hw : ‖w‖ = 1) : Circle := ⟨w, mem_sphere_zero_iff_norm.2 hw⟩
+-- все точки `ray_point` лежат на окружности
+theorem ray_point_mem_circle (hf : ∀ x, f x ≠ x) :
+    ∀ x, ray_point f x ∈ Submonoid.unitSphere ℂ :=
+  fun x ↦ mem_sphere_zero_iff_norm.mpr (norm_ray_point f x (hf x))
 
--- отображение `D → S¹`: `ray_point` как точка окружности
-noncomputable def ray (x : D) : Circle :=
-  toCircle (ray_point f x) (norm_ray_point f x (hf x))
+-- отображение `D → S¹`: `ray_point` с ограниченной на окружность областью значений
+-- (`Circle` -- это подтип `ℂ`, состоящий из чисел с модулем 1)
+noncomputable def ray : D → Circle :=
+  Set.codRestrict (ray_point f) (Submonoid.unitSphere ℂ) (ray_point_mem_circle f hf)
 
--- отображение `ray` непрерывно
-theorem ray_continuous : Continuous (ray f hf) := by
-  sorry
+-- направление `v` непрерывно зависит от `x`
+theorem ray_dir_continuous (hf : ∀ x, f x ≠ x) : Continuous (ray_dir f) := by
+  have h : ∀ x : D, ‖(x : ℂ) - f x‖ ≠ 0 := fun x ↦
+    norm_ne_zero_iff.mpr (sub_ne_zero.mpr fun h ↦ hf x (Subtype.ext h.symm))
+  unfold ray_dir
+  fun_prop
+
+-- точка `x + t v` непрерывно зависит от `x`
+theorem ray_point_continuous (hf : ∀ x, f x ≠ x) : Continuous (ray_point f) := by
+  have hv := ray_dir_continuous f hf
+  unfold ray_point ray_t ray_disc ray_b
+  fun_prop
+
+-- отображение `ray` непрерывно: это `ray_point` со значениями в подпространстве `Circle ⊆ ℂ`
+theorem ray_continuous : Continuous (ray f hf) :=
+  (ray_point_continuous f hf).codRestrict (ray_point_mem_circle f hf)
 
 -- на границе диска `ray` -- тождественное отображение
 theorem ray_circleToD (z : Circle) : ray f hf (circleToD z) = z := by

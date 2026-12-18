@@ -1,9 +1,17 @@
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+
+import Project.CircleNotSimplyConnected
+import Project.Retraction
+import Project.BrouwerDiscRay
+
 
 /-!
-# Теорема Брауэра о неподвижной точке для круга
+# Теорема Брауэра о неподвижной точке для диска
 
-Всякое непрерывное отображение замкнутого круга `D = {z : ‖z‖ ≤ 1} ⊆ ℂ` в себя
+Всякое непрерывное отображение замкнутого диска `D = {z : ‖z‖ ≤ 1} ⊆ ℂ` в себя
 имеет неподвижную точку.
 
 ### Идея доказательства.
@@ -13,37 +21,75 @@ import Mathlib.Analysis.Complex.Norm
 Отображение $r : D \to S^1$ непрерывно и тождественно на $S^1$,
 то есть $S^1$ -- ретракт $D$.
 Ретракт односвязного пространства односвязен.
-Круг выпуклый, поэтому односвязен, но окружность не односвязна.
+Диск выпуклый, поэтому односвязен, но окружность не односвязна.
 
 ### Предварительный план
 
-1. Круг `D` односвязен.
+1. Диск `D` односвязен.
 2. Окружность не односвязна.
 3. Ретракт непустого односвязного пространства односвязен.
 4. Не существует ретракции `D → S¹`.
 5. Если `f : D → D` не имеет неподвижных точек, то формула луча задает ретракцию `D → S¹`.
 6. Теорема Брауэра.
-
-### Что есть в Mathlib
-
-- `AddCircle`
-- `Path`
-- `SimplyConnectedSpace`
-- `Convex.contractibleSpace`
-
-NB! в v4.35 Mathlib'а добавили ряд полезных лемм про фундаментальную группу окружности:
-- Topology/Covering/FundamentalGroupCircle.lean
-- Topology/Homotopy/Lifting.lean
-Из них будет проще вывести, например, что окружность не односвязна.
-Текущий проект фиксирует v4.34.
 -/
 
 
--- Замкнутый единичный круг
-def D : Set ℂ := {z | ‖z‖ ≤ 1}
+-- ## 1. Диск `D` односвязен
 
+-- В `Project/BrouwerDiscRay.lean`,:
+-- определены диск `D`, вложение окружности в диск `circleToD`
 
--- ## Теорема
+-- D -- выпуклое подмножество
+theorem D_convex : Convex ℝ D := by
+  intro x hx y hy a b ha hb hab
+  rw [D, Set.mem_ofPred_eq] at hx hy
+  calc ‖a • x + b • y‖ ≤ ‖a • x‖ + ‖b • y‖ :=
+    norm_add_le _ _
+    _ = a * ‖x‖ + b * ‖y‖ := by
+      rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
+    _ ≤ a * 1 + b * 1 := by gcongr
+    _ = 1 := by simpa
 
+-- непустое выпуклое подмножество стягиваемо, значит односвзяно
+instance D_simplyConnected : SimplyConnectedSpace D := by
+  have hne : D.Nonempty := by
+    have h0 : 0 ∈ D := by simp [D]
+    exact ⟨0, h0⟩
+  have : ContractibleSpace D := D_convex.contractibleSpace hne
+  exact SimplyConnectedSpace.ofContractible D
+
+-- ## 2. Окружность не односвязна
+
+-- В `Project/CircleNotSimplyConnected.lean`:
+-- доказано `circle_not_simplyConnected`
+
+-- ## 3. Ретракт односвязного пространства односвязен
+
+-- В `Project/Retraction.lean`:
+-- определена ретракция `Retraction`, доказано `Retraction.simplyConnectedSpace`
+
+-- ## 4. Не существует ретракции `D → S¹`
+
+-- Не существует ретракции `D → S¹` вдоль `circleToD`
+theorem no_nonempty_retraction : ¬ Nonempty (Retraction circleToD) := by
+  intro h
+  obtain ⟨ρ⟩ := h
+  have hS : SimplyConnectedSpace Circle := ρ.simplyConnectedSpace
+  exact circle_not_simplyConnected hS
+
+-- ## 5. Отображение без неподвижных точек задает ретракцию `D → S¹`
+
+-- В `Project/BrouwerDiscRay.lean`:
+-- определен луч `ray`, доказано `retractionOfNoFixedPoint`
+
+-- ## 6. Теорема
+
+-- от противного: пусть у `f` нет неподвижных точек
+-- тогда формула луча задает ретракцию `D → S¹`
+-- но такой ретракции не существует
 theorem brouwer_disc (f : C(D, D)) : ∃x, f x = x := by
-  sorry
+  by_contra h
+  rw [not_exists] at h
+  have r : Retraction circleToD := retractionOfNoFixedPoint f h
+  have ner : Nonempty (Retraction circleToD) := Nonempty.intro r
+  exact no_nonempty_retraction ner

@@ -31,19 +31,6 @@ import Project.BrouwerDiscRay
 4. Не существует ретракции `D → S¹`.
 5. Если `f : D → D` не имеет неподвижных точек, то формула луча задает ретракцию `D → S¹`.
 6. Теорема Брауэра.
-
-### Что есть в Mathlib
-
-- `AddCircle`
-- `Path`
-- `SimplyConnectedSpace`
-- `Convex.contractibleSpace`
-
-NB! в v4.35 Mathlib'а добавили ряд полезных лемм про фундаментальную группу окружности:
-- Topology/Covering/FundamentalGroupCircle.lean
-- Topology/Homotopy/Lifting.lean
-Из них будет проще вывести, например, что окружность не односвязна.
-Текущий проект фиксирует v4.34.
 -/
 
 
